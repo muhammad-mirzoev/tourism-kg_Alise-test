@@ -3,7 +3,7 @@ description: "A new Flutter project."
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 version: 1.0.0+1
 environment:
-  sdk: ">=3.4.0 <4.0.0"
+  sdk: ^3.10.8
 
 dependencies:
   flutter:
@@ -23,7 +23,7 @@ dependencies:
   # State Management (Equivalent to ViewModels)
   provider: ^6.1.2
   # File Handling  PDF/Word docs
-  pdfrx: ^2.1.5    # To view PDFs
+  pdfrx: ^1.0.67    # To view PDFs
   file_picker: ^8.0.3                       # To select PDF/Word docs
   url_launcher: ^6.3.2                      # For opening WEB  PDF/Word docs
   image_picker: ^1.1.0                      # For selecting Photo/Avatar
