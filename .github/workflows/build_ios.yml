@@ -1,59 +1,43 @@
-name: Build iOS App
+name: Build iOS IPA
 
 on:
+  workflow_dispatch:   # ручной запуск кнопкой "Run workflow"
   push:
-    branches: [ "main", "master" ]
-  pull_request:
-    branches: [ "main", "master" ]
+    branches: [main, master]
 
 jobs:
   build-ios:
-    name: Build Flutter iOS (IPA)
     runs-on: macos-latest
+    timeout-minutes: 45
 
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Java (required for some Flutter plugins)
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'zulu'
-          java-version: '17'
-
-      - name: Set up Flutter
+      - name: Setup Flutter (latest stable)
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.32.1'
-          channel: 'stable'
+          channel: stable
           cache: true
+
+      - name: Flutter version
+        run: flutter --version
 
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Install CocoaPods dependencies
-        run: |
-          flutter create . --platforms=ios
-          cd ios
-          if [ ! -f Podfile ]; then
-            pod init
-          fi
-          pod install
+      - name: Build iOS (no codesign)
+        run: flutter build ios --release --no-codesign
 
-      - name: Build Unsigned iOS App
-        run: |
-          flutter build ios --release --no-codesign
-
-      - name: Package .app into .ipa
+      - name: Create IPA
         run: |
           mkdir -p Payload
-          cp -r build/ios/iphoneos/Runner.app Payload/
-          zip -r tourism-kg.ipa Payload
-          mkdir -p final_ipa
-          mv tourism-kg.ipa final_ipa/
-  
-      - name: Upload IPA Artifact
+          cp -R build/ios/iphoneos/Runner.app Payload/Runner.app
+          zip -qry tourism_kg_alisa.ipa Payload
+
+      - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
-          name: tourism-kg-ipa
-          path: final_ipa/*.ipa
+          name: tourism_kg_alisa-ipa
+          path: tourism_kg_alisa.ipa
+          retention-days: 14
