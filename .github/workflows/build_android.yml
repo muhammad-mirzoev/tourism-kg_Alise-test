@@ -1,0 +1,38 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:   # ручной запуск кнопкой "Run workflow"
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Flutter (latest stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub upgrade pdfrx
+
+      - name: Build APK
+        run: flutter build apk --release
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tourism_kg_alisa-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 14
