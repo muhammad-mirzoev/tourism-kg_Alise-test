@@ -24,7 +24,7 @@ jobs:
         run: flutter --version
 
       - name: Install dependencies
-        run: flutter pub get
+        run: flutter pub upgrade pdfrx
 
       - name: Prepare iOS project (config only)
         run: flutter build ios --release --no-codesign --config-only
